@@ -1,0 +1,15 @@
+﻿################################################################################
+# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
+################################################################################
+
+/.claude
+/.vs
+/Application/bin/Debug/net10.0
+/Application/obj
+/Domain/bin/Debug/net10.0
+/Domain/obj
+/Infrastructure/bin/Debug/net10.0
+/Infrastructure/obj
+/WebApi/bin/Debug/net10.0
+/WebApi/obj
+/Specification.docx
