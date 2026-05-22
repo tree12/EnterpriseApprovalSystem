@@ -1,0 +1,94 @@
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-brand-700 to-brand-900 p-4">
+  <div class="card-padded w-full max-w-md">
+
+    <!-- ─── Header ─────────────────────────────────────────────────── -->
+    <div class="text-center mb-8">
+      <div class="inline-flex h-14 w-14 items-center justify-center rounded-xl bg-brand-600 text-white text-2xl font-bold">
+        E
+      </div>
+      <h1 class="mt-4 text-2xl font-bold text-slate-900">ERAWFlow</h1>
+      <p class="mt-1 text-sm text-slate-500">
+        Enterprise Resource &amp; Approval Workflow Engine
+      </p>
+    </div>
+
+    <!-- ─── Login form ─────────────────────────────────────────────── -->
+    <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
+
+      <div>
+        <label for="email" class="label">Email</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          autocomplete="username"
+          class="input"
+          placeholder="you@erawflow.local"
+        />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <p class="field-error">
+            @if (form.controls.email.hasError('required')) {
+              Email is required
+            } @else if (form.controls.email.hasError('email')) {
+              Please enter a valid email address
+            }
+          </p>
+        }
+      </div>
+
+      <div>
+        <label for="password" class="label">Password</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+          class="input"
+        />
+        @if (form.controls.password.touched && form.controls.password.hasError('required')) {
+          <p class="field-error">Password is required</p>
+        }
+      </div>
+
+      <button
+        type="submit"
+        class="btn-primary w-full"
+        [disabled]="isSubmitting()"
+      >
+        @if (isSubmitting()) {
+          Signing in…
+        } @else {
+          Sign in
+        }
+      </button>
+    </form>
+
+    <!-- ─── Demo credentials — visible for the seeded sandbox ───── -->
+    <div class="mt-8 border-t border-slate-200 pt-6">
+      <p class="text-xs font-medium text-slate-500 uppercase mb-2">Demo accounts (password: P&#64;ssw0rd!)</p>
+      <div class="grid grid-cols-1 gap-1.5">
+        <button type="button" class="btn-secondary text-xs justify-start"
+                (click)="useDemoAccount('cfo@erawflow.local')">
+          👑 CFO / Executive — cfo&#64;erawflow.local
+        </button>
+        <button type="button" class="btn-secondary text-xs justify-start"
+                (click)="useDemoAccount('head.eng@erawflow.local')">
+          🏛️ Department Head — head.eng&#64;erawflow.local
+        </button>
+        <button type="button" class="btn-secondary text-xs justify-start"
+                (click)="useDemoAccount('manager.eng@erawflow.local')">
+          🧑‍💼 Line Manager — manager.eng&#64;erawflow.local
+        </button>
+        <button type="button" class="btn-secondary text-xs justify-start"
+                (click)="useDemoAccount('finance@erawflow.local')">
+          💰 Finance — finance&#64;erawflow.local
+        </button>
+        <button type="button" class="btn-secondary text-xs justify-start"
+                (click)="useDemoAccount('dev1@erawflow.local')">
+          👷 Employee — dev1&#64;erawflow.local
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>

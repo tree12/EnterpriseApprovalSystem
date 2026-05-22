@@ -1,0 +1,35 @@
+<app-page-header
+  [title]="greeting()"
+  subtitle="Key metrics and approval workflow overview"
+>
+  <button type="button" class="btn-secondary" (click)="refresh()" [disabled]="isLoading()">
+    🔄 Refresh
+  </button>
+</app-page-header>
+
+@if (isLoading()) {
+  <app-loading-spinner size="lg" label="Loading metrics..." />
+} @else if (metrics(); as m) {
+
+  <!-- ─── KPI cards ───────────────────────────────────────────── -->
+  <section class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+    <app-metric-card
+      label="Requests awaiting your action"
+      [value]="m.pendingTasksForMe.toString()"
+      caption="Items pending your approval"
+      icon="📥"
+    />
+    <app-metric-card
+      label="Approved this month"
+      [value]="(m.totalApprovedThisMonth | thaiCurrency)"
+      [caption]="monthLabel()"
+      icon="💸"
+    />
+  </section>
+
+  <!-- ─── Department breakdown ───────────────────────────────── -->
+  <section>
+    <app-department-bar-chart [data]="m.approvedByDepartmentThisMonth" />
+  </section>
+
+}

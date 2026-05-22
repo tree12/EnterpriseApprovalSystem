@@ -1,0 +1,78 @@
+<app-page-header [title]="meta.title" [subtitle]="meta.subtitle">
+  <a *hasPermission="Permissions.RequestCreate" routerLink="/requests/new" class="btn-primary">
+    ➕ New Request
+  </a>
+</app-page-header>
+
+<!-- ─── Filter bar ──────────────────────────────────────────────── -->
+<div class="card-padded mb-4 flex flex-wrap items-end gap-3">
+  <div class="flex-1 min-w-[220px]">
+    <label for="status" class="label">Filter by status</label>
+    <select
+      id="status"
+      class="input"
+      [value]="currentStatus() ?? ''"
+      (change)="onStatusChange(($any($event.target)).value)"
+    >
+      <option value="">— All statuses —</option>
+      @for (s of statusOptions; track s) {
+        <option [value]="s">{{ s | requestStatusLabel }}</option>
+      }
+    </select>
+  </div>
+
+  @if (currentStatus() !== null) {
+    <button type="button" class="btn-ghost" (click)="clearFilter()">Clear filter</button>
+  }
+</div>
+
+<!-- ─── Data table ──────────────────────────────────────────────── -->
+<div class="card overflow-hidden">
+
+  @if (isLoading()) {
+    <app-loading-spinner size="lg" label="Loading requests..." />
+  } @else if (page().items.length === 0) {
+    <app-empty-state [title]="meta.emptyTitle" [message]="meta.emptyMessage" />
+  } @else {
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 text-sm">
+        <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <tr>
+            <th class="px-4 py-3 text-left">Number</th>
+            <th class="px-4 py-3 text-left">Title</th>
+            <th class="px-4 py-3 text-left">Type</th>
+            <th class="px-4 py-3 text-right">Amount</th>
+            <th class="px-4 py-3 text-left">Requester</th>
+            <th class="px-4 py-3 text-left">Status</th>
+            <th class="px-4 py-3 text-left">Created</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          @for (req of page().items; track req.id) {
+            <tr class="hover:bg-slate-50 cursor-pointer" [routerLink]="['/requests', req.id]">
+              <td class="px-4 py-3 font-mono text-xs text-slate-600">{{ req.requestNumber }}</td>
+              <td class="px-4 py-3">
+                <div class="font-medium text-slate-800">{{ req.title }}</div>
+                <div class="text-xs text-slate-500">{{ req.departmentName }}</div>
+              </td>
+              <td class="px-4 py-3 text-slate-600">{{ req.type | requestTypeLabel }}</td>
+              <td class="px-4 py-3 text-right font-medium text-slate-800">{{ req.amount | thaiCurrency }}</td>
+              <td class="px-4 py-3 text-slate-600">{{ req.requesterName }}</td>
+              <td class="px-4 py-3"><app-status-badge [status]="req.status" /></td>
+              <td class="px-4 py-3 text-xs text-slate-500">{{ req.createdAtUtc | date:'short' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="px-4 py-3">
+      <app-pagination
+        [pageNumber]="page().pageNumber"
+        [totalPages]="page().totalPages"
+        [totalCount]="page().totalCount"
+        (pageChange)="onPageChange($event)"
+      />
+    </div>
+  }
+</div>

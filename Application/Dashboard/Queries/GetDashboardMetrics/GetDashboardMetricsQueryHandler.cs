@@ -40,16 +40,16 @@ public sealed class GetDashboardMetricsQueryHandler : IRequestHandler<GetDashboa
                             .First().Id == s.Id)
             .CountAsync(cancellationToken);
 
-        var approvedScope = _db.ApprovalRequests
+        var approvedScope = await _db.ApprovalRequests
             .AsNoTracking()
             .Where(r => (r.Status == RequestStatus.Approved || r.Status == RequestStatus.Paid)
                         && r.FinalizedAtUtc != null
                         && r.FinalizedAtUtc >= monthStart
-                        && r.FinalizedAtUtc < nextMonthStart);
+                        && r.FinalizedAtUtc < nextMonthStart).Include(x=>x.Department).ToListAsync();
 
-        var totalApproved = await approvedScope.SumAsync(r => (decimal?)r.Amount, cancellationToken) ?? 0m;
+        var totalApproved =  approvedScope.Sum(r => (decimal?)r.Amount) ?? 0m;
 
-        var byDepartment = await approvedScope
+        var byDepartment = approvedScope
             .GroupBy(r => new { r.DepartmentId, r.Department.Name })
             .Select(g => new DepartmentApprovedTotalDto(
                 g.Key.DepartmentId,
@@ -57,7 +57,7 @@ public sealed class GetDashboardMetricsQueryHandler : IRequestHandler<GetDashboa
                 g.Sum(x => x.Amount),
                 g.Count()))
             .OrderByDescending(x => x.TotalAmount)
-            .ToListAsync(cancellationToken);
+            .ToList();
 
         return new DashboardMetricsDto(pendingForMe, totalApproved, now.Year, now.Month, byDepartment);
     }

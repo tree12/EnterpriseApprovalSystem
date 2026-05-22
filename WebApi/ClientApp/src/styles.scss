@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+// ---------------------------------------------------------------------------
+// Reusable utility classes that read like intent, not like Tailwind salad.
+// Components reference these so HTML stays short and meaningful.
+// ---------------------------------------------------------------------------
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2
+           text-sm font-medium transition focus:outline-none focus:ring-2
+           focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary   { @apply btn bg-brand-600 text-white hover:bg-brand-700 focus:ring-brand-500; }
+  .btn-secondary { @apply btn bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 focus:ring-brand-500; }
+  .btn-danger    { @apply btn bg-red-600 text-white hover:bg-red-700 focus:ring-red-500; }
+  .btn-success   { @apply btn bg-emerald-600 text-white hover:bg-emerald-700 focus:ring-emerald-500; }
+  .btn-ghost     { @apply btn text-slate-600 hover:bg-slate-100 focus:ring-slate-400; }
+
+  .input {
+    @apply block w-full rounded-md border border-slate-300 bg-white px-3 py-2
+           text-sm shadow-sm focus:border-brand-500 focus:outline-none
+           focus:ring-1 focus:ring-brand-500 disabled:bg-slate-100;
+  }
+  .label {
+    @apply block text-sm font-medium text-slate-700 mb-1;
+  }
+  .field-error {
+    @apply mt-1 text-xs text-red-600;
+  }
+
+  .card {
+    @apply bg-white rounded-lg shadow-sm border border-slate-200;
+  }
+  .card-padded {
+    @apply card p-6;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+  }
+}

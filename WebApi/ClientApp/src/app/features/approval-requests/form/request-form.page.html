@@ -1,0 +1,100 @@
+<app-page-header [title]="pageTitle()" subtitle="Fill in the details. Drafts can be saved and edited before submission.">
+  <a routerLink="/requests" class="btn-secondary">← Back</a>
+</app-page-header>
+
+@if (isLoading()) {
+  <app-loading-spinner size="lg" label="Loading..." />
+} @else {
+
+  <form [formGroup]="form" (ngSubmit)="save()" class="card-padded space-y-5 max-w-3xl">
+
+    <!-- ─── Request type ──────────────────────────────────────── -->
+    <div>
+      <label for="type" class="label">Request type</label>
+      <select id="type" formControlName="type" class="input">
+        @for (t of typeOptions; track t) {
+          <option [value]="t">{{ t | requestTypeLabel }}</option>
+        }
+      </select>
+    </div>
+
+    <!-- ─── Title ─────────────────────────────────────────────── -->
+    <div>
+      <label for="title" class="label">Title <span class="text-red-500">*</span></label>
+      <input
+        id="title"
+        type="text"
+        formControlName="title"
+        class="input"
+        placeholder="e.g. Q2 conference travel expenses"
+        maxlength="200"
+      />
+      @if (form.controls.title.touched && form.controls.title.invalid) {
+        <p class="field-error">
+          @if (form.controls.title.hasError('required')) { Title is required }
+          @else if (form.controls.title.hasError('maxlength')) { Title cannot exceed 200 characters }
+        </p>
+      }
+    </div>
+
+    <!-- ─── Justification ─────────────────────────────────────── -->
+    <div>
+      <label for="justification" class="label">Justification <span class="text-red-500">*</span></label>
+      <textarea
+        id="justification"
+        formControlName="justification"
+        class="input min-h-[140px]"
+        placeholder="Explain why this request is needed"
+        maxlength="2000"
+      ></textarea>
+      @if (form.controls.justification.touched && form.controls.justification.invalid) {
+        <p class="field-error">
+          @if (form.controls.justification.hasError('required')) { Justification is required }
+          @else if (form.controls.justification.hasError('maxlength')) { Cannot exceed 2,000 characters }
+        </p>
+      }
+    </div>
+
+    <!-- ─── Amount + tier hint ────────────────────────────────── -->
+    <div>
+      <label for="amount" class="label">
+        Amount (THB) <span class="text-red-500">*</span>
+      </label>
+      <input
+        id="amount"
+        type="number"
+        formControlName="amount"
+        class="input"
+        [min]="limits.MinAmount"
+        [max]="limits.MaxAmount"
+        step="0.01"
+      />
+      <div class="mt-2 rounded-md bg-brand-50 border border-brand-100 px-3 py-2 text-xs text-brand-800">
+        💡 Approval chain: {{ tierHint() }}
+      </div>
+      @if (form.controls.amount.touched && form.controls.amount.invalid) {
+        <p class="field-error">
+          @if (form.controls.amount.hasError('required')) { Amount is required }
+          @else if (form.controls.amount.hasError('min')) { Amount must be greater than 0 }
+          @else if (form.controls.amount.hasError('max')) {
+            Amount cannot exceed {{ limits.MaxAmount | number }} THB
+          }
+        </p>
+      }
+    </div>
+
+    <!-- ─── Actions ───────────────────────────────────────────── -->
+    <div class="flex justify-end gap-2 border-t border-slate-200 pt-5">
+      <a routerLink="/requests" class="btn-secondary">Cancel</a>
+      <button type="submit" class="btn-primary" [disabled]="isSubmitting()">
+        @if (isSubmitting()) {
+          Saving…
+        } @else if (isEditMode()) {
+          💾 Save Draft
+        } @else {
+          💾 Create Draft
+        }
+      </button>
+    </div>
+  </form>
+}
