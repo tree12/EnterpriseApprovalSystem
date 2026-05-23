@@ -6,11 +6,6 @@ import { NAV_ITEMS, NavItem } from '../navigation.config';
 import { SidebarStateService } from '../sidebar-state.service';
 
 // ---------------------------------------------------------------------------
-// <app-sidebar> — left-hand navigation for the authenticated shell.
-//
-// Filters NAV_ITEMS at render time so only items the current user is
-// permitted to see are shown.
-//
 // Responsive behaviour:
 //   * Mobile (<md):  `fixed` overlay sliding in from the left, controlled by
 //                    SidebarStateService.isOpen(). A dim backdrop closes it

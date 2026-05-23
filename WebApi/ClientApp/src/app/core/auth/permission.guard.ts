@@ -13,10 +13,6 @@ import { AuthService } from './auth.service';
 //     canActivate: [authGuard, requirePermission(Permissions.AuditView)],
 //     ...
 //   }
-//
-// The UI hides the menu item separately via the [hasPermission] directive,
-// so this guard is a defence-in-depth check for users who navigate by URL.
-// The API ALWAYS re-checks server-side regardless.
 // ---------------------------------------------------------------------------
 
 export function requirePermission(...permissions: PermissionKey[]): CanActivateFn {
@@ -26,10 +22,7 @@ export function requirePermission(...permissions: PermissionKey[]): CanActivateF
 
     if (auth.hasAny(...permissions)) return true;
 
-    // The user is logged in but lacks the right. Send them to /requests,
-    // which is permission-free and acts as the universal home page.
-    // (NEVER redirect to '/' here — '/' redirects back into the protected
-    // tree and would trigger an infinite navigation loop.)
+    // The user is logged in but lacks the right. Send them to /requests, which is permission-free and acts as the universal home page.
     return router.createUrlTree(['/requests']);
   };
 }

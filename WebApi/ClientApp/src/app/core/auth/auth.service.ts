@@ -66,8 +66,6 @@ export class AuthService {
       switchMap(response =>
         this.loadCurrentUser().pipe(
           map(() => response),
-          // If /me fails after a successful /login, undo the half-authenticated
-          // state so we do not leave a dangling token behind.
           catchError(err => {
             this.logout(false);
             return throwError(() => err);

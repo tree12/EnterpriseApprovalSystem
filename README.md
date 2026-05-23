@@ -3,7 +3,7 @@
 # ERAWFlow
 ### Enterprise Resource & Approval Workflow Engine
 
-*A high-performance, secure, and clean-architecture multi-stage approval workflow engine for enterprise resource management.*
+*A high-performance, secure, clean-architecture multi-stage approval workflow engine for enterprise resource management.*
 
 [![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?style=flat-square&logo=dotnet)](https://dotnet.microsoft.com/)
 [![Angular](https://img.shields.io/badge/Angular-21-DD0031?style=flat-square&logo=angular)](https://angular.io/)
@@ -26,137 +26,135 @@
 
 ---
 
-## The Scenario (โจทย์ปัญหา)
+## The Scenario
 
-บริษัทมีพนักงาน **150 คน** ประสบปัญหาการดำเนินงานภายในล่าช้า เนื่องจาก:
+A company of **150 employees** struggles with slow internal operations because:
 
-- การขอเบิกจ่ายเงินงบประมาณโครงการ (**Expense Claims**)
-- การขอจัดซื้อจัดจ้าง (**Procurement Requests**)
+- **Expense Claims** for project budgets
+- **Procurement Requests** for goods and services
 
-ยังคงใช้การส่งอีเมลหรือเซ็นเอกสารกระดาษ ส่งผลให้:
+are still circulated via email or paper sign-offs, which leads to:
 
-> ตรวจสอบสถานะยาก · ข้อมูลตกหล่น · ไม่มีประวัติการอนุมัติ (Audit Trail) ที่ชัดเจน
+> Hard-to-track status · Missing information · No clear audit trail of approvals
 
-ระบบ **ERAWFlow** จึงถูกสร้างขึ้นเพื่อเปลี่ยนกระบวนการนี้ให้เป็น **ดิจิทัล 100%** โดยเน้น *ความยืดหยุ่นของสายอนุมัติ* ตามโครงสร้างองค์กร และ *ความคุ้มครองด้านความปลอดภัย* ของข้อมูลทางการเงิน
+**ERAWFlow** was built to turn this process into a **100% digital** workflow, with emphasis on *flexible approval chains* that mirror the organisation structure, and *strong security guarantees* for financial data.
 
 ---
 
 ## Business Requirements
 
-ระบบจะถูกแบ่งออกเป็น **4 โมดูลหลัก** ที่เชื่อมโยงกันอย่างเหนียวแน่น เพื่อโชว์ความสัมพันธ์ของข้อมูล (Data Relationship) ที่ซับซ้อน
+The system is split into **four tightly-integrated modules** that demonstrate complex data relationships across the organisation.
 
 ### 1. Organization & Access Control
-> โมดูลโครงสร้างองค์กรและสิทธิ์
 
-- **Hierarchical Management** — รองรับโครงสร้างสายบังคับบัญชาแบบลำดับขั้น (Manager → Employee) เพื่อใช้ในการวิ่งของ Workflow อัตโนมัติ
-- **Granular RBAC (Role-Based Access Control)** — แบ่งสิทธิ์ออกเป็นคู่สิทธิ์ (Permission Matrix):
+- **Hierarchical Management** — supports a manager → employee reporting chain that drives automatic workflow routing.
+- **Granular RBAC (Role-Based Access Control)** — permissions are modelled as a fine-grained matrix:
 
-  | Permission         | ผู้มีสิทธิ์                                                |
-  | :----------------- | :-------------------------------------------------------- |
-  | `Request:Create`   | พนักงานทุกคน                                                |
-  | `Request:Approve`  | Manager หรือ Executive เท่านั้น                              |
-  | `Finance:Process`  | ฝ่ายบัญชี/การเงิน (จ่ายเงินหลังจากอนุมัติครบแล้ว)              |
+  | Permission         | Who holds it                                                  |
+  | :----------------- | :------------------------------------------------------------ |
+  | `Request:Create`   | Every employee                                                |
+  | `Request:Approve`  | Managers and Executives only                                  |
+  | `Finance:Process`  | Finance / accounting team (pays out after all approvals pass) |
 
-- **Session Security** — Angular ปิดกั้นเมนู/ปุ่มกดทันทีหาก User ไม่มี Permission และ C# API ต้อง **Double Check** ที่ฝั่ง Server เสมอ
+- **Session Security** — the Angular UI hides menus and disables buttons the moment the user lacks the required permission, and the C# API **always re-checks server-side** as a defence-in-depth measure.
 
 ### 2. Request Submission Lifecycle
-> โมดูลการสร้างและยื่นคำขอ
 
 - **Dynamic Validation Rules**
-  - ยอดเงินรวม (Amount) ต้อง `> 0` และ `<= 1,000,000 บาท`
-  - ต้องระบุเหตุผลความจำเป็น
-  - อัปโหลดไฟล์แนบ (ใบเสร็จ PDF/JPG) ประกอบการพิจารณาได้
-- **Draft & Edit Mode** — เซฟเป็น `Draft` กลับมาแก้ไขได้ แต่เมื่อ `Submitted` แล้วจะ **ล็อก** ข้อมูลดิบเพื่อป้องกันการทุจริต
+  - Amount must be `> 0` and `<= 1,000,000 THB`
+  - A justification is mandatory
+  - Supporting documents (PDF/JPG receipts) can be attached
+- **Draft & Edit Mode** — incomplete requests can be saved as `Draft` and edited freely, but once `Submitted` the raw data is **locked** to prevent tampering.
 
 ### 3. The Workflow & Escalation Engine
-> สมองกลคุมสายอนุมัติ — **Core Value** ที่ใช้โชว์ Logic ฝั่ง C#
 
-**Tiered Approval Matrix** — สายการอนุมัติแปรผันตามวงเงินและตำแหน่ง:
+> The heart of the system — where the interesting C# logic lives.
 
-| วงเงิน (บาท)            | สายอนุมัติ                                                 |
-| :---------------------- | :--------------------------------------------------------- |
-| `≤ 10,000`              | Line Manager ➜ ✅                                          |
-| `10,001 – 50,000`       | Line Manager ➜ Department Head ➜ ✅                       |
-| `> 50,000`              | Line Manager ➜ Department Head ➜ CFO / Executive ➜ ✅     |
+**Tiered Approval Matrix** — the approval chain scales with the requested amount:
 
-**State Machine Transition** — สถานะของตั๋วคำขอต้องขยับตามลำดับขั้น:
+| Amount (THB)            | Approval Chain                                              |
+| :---------------------- | :---------------------------------------------------------- |
+| `≤ 10,000`              | Line Manager ➜ ✅                                            |
+| `10,001 – 50,000`       | Line Manager ➜ Department Head ➜ ✅                         |
+| `> 50,000`              | Line Manager ➜ Department Head ➜ CFO / Executive ➜ ✅       |
+
+**State Machine Transitions** — request states move forward strictly in order:
 
 ```
 Draft → Pending Manager → Pending Head → Approved
                                        ↘
-                                         Rejected (ระบุเหตุผลเสมอ)
+                                         Rejected (reason always required)
 ```
 
-> หากขั้นตอนใดกด `Rejected` คำขอจะตกไปอยู่สถานะ **ยุติทันที** และต้องระบุ "เหตุผลที่ปฏิเสธ"
+> Once any step is `Rejected`, the request **terminates immediately** and the rejection reason must be recorded.
 
 ### 4. Audit & Compliance Dashboard
-> โมดูลการตรวจสอบและการเงิน
 
-- **Tamper-proof Audit Trail** — ทุก Action (กดส่ง / อนุมัติ / ปฏิเสธ / โอนเงินสำเร็จ) บันทึกลงตาราง `AuditLogs` อัตโนมัติ พร้อมข้อมูล:
+- **Tamper-proof Audit Trail** — every action (submit / approve / reject / pay) writes a row into `AuditLogs` automatically, capturing:
   - `Timestamp`, `UserId`, `ActionType`, `OldValue`, `NewValue`
-  - ห้ามลบหรือแก้ไข Log เด็ดขาด (**Soft-Delete Only**)
-- **Executive Metrics Dashboard** — หน้าแรกแสดงผลสถิติในรูปแบบกราฟ:
-  - จำนวนคำขอที่รอดำเนินการ (Pending Tasks) ของตัวเอง
-  - ยอดรวมงบประมาณที่อนุมัติในเดือนปัจจุบัน **แยกตามแผนก** (Angular Data Visualisation × C# `GroupBy` LINQ Query)
+  - Log entries can NEVER be deleted or edited (**append-only / soft-delete only**)
+- **Executive Metrics Dashboard** — the home screen shows live statistics:
+  - Pending tasks assigned to the current user
+  - Total budget approved this month, **broken down by department** (Angular data visualisation × C# `GroupBy` LINQ query)
 
 ---
 
 ## Solution Structure
 
-โครงสร้าง Solution ที่สร้างด้วย **Visual Studio.NET 2026**
+Generated with **Visual Studio.NET 2026**.
 
 ```
 EnterpriseApprovalSystem/
 │
-├── 1.Domain/                         # แกนกลางของระบบ (ไม่มี Dependency ผูกกับใครเลย)
-│   ├── Entities/                     # ตัวแทนของตารางใน Database (Rich Domain Models)
+├── 1.Domain/                         # Core of the system — depends on nothing
+│   ├── Entities/                     # Tables represented as rich domain models
 │   │   ├── Employee.cs
-│   │   ├── ApprovalRequest.cs        # เก็บ State ของคำขอ (Draft, Pending, Approved)
-│   │   └── ApprovalRule.cs           # เงื่อนไขการอนุมัติ (วงเงินเกิน 50,000 ต้องผ่านใคร)
+│   │   ├── ApprovalRequest.cs        # Carries state (Draft, Pending, Approved, …)
+│   │   └── ApprovalRule.cs           # Approval rules (e.g. > 50,000 needs whom)
 │   ├── Enums/
 │   │   └── RequestStatus.cs          # Draft, Pending, Approved, Rejected
-│   └── Exceptions/                   # Custom Domain Exceptions
+│   └── Exceptions/                   # Custom domain exceptions
 │
-├── 2.Application/                    # ตัวคุมกฎ Business Logic (รู้จักแค่ Domain)
+├── 2.Application/                    # Business logic — knows only Domain
 │   ├── Common/
-│   │   ├── Behaviors/                # MediatR Pipeline Behaviors (Logging, Validation)
-│   │   ├── Interfaces/               # สัญญาเปิดช่องให้ Infrastructure มาต่อปลั๊ก
+│   │   ├── Behaviors/                # MediatR pipeline behaviors (Logging, Validation)
+│   │   ├── Interfaces/               # Contracts the Infrastructure layer plugs into
 │   │   │   ├── IApplicationDbContext.cs
 │   │   │   ├── ICurrentUserService.cs
 │   │   │   └── IDateTime.cs
-│   │   └── Models/                   # DTOs ส่วนกลาง
-│   └── ApprovalRequests/             # แบ่งโฟลเดอร์ตาม Feature (CQRS Pattern)
-│       ├── Commands/                 # ส่วนที่เขียน/แก้ไขข้อมูล (Write)
+│   │   └── Models/                   # Shared DTOs
+│   └── ApprovalRequests/             # One folder per feature (CQRS pattern)
+│       ├── Commands/                 # Write side
 │       │   ├── CreateRequest/
 │       │   │   ├── CreateRequestCommand.cs
 │       │   │   ├── CreateRequestCommandValidator.cs   # FluentValidation
-│       │   │   └── CreateRequestCommandHandler.cs     # ตรรกะ Workflow อยู่ที่นี่
+│       │   │   └── CreateRequestCommandHandler.cs     # Workflow logic lives here
 │       │   └── ApproveRequest/
 │       │       └── ApproveRequestCommand.cs
-│       └── Queries/                  # ส่วนที่อ่านข้อมูลอย่างเดียว (Read)
+│       └── Queries/                  # Read side (read-only)
 │           ├── GetRequestsWithPagination/
 │           └── GetRequestDetail/
 │
-├── 3.Infrastructure/                 # ส่วนต่อประสานกับโลกภายนอก (DB, Email, External API)
-│   ├── Persistence/                  # การคุ้มครองและเข้าถึงข้อมูล
-│   │   ├── ApplicationDbContext.cs   # Entity Framework Core Context
-│   │   ├── Configurations/           # Fluent API (ความสัมพันธ์ของตาราง, Index)
+├── 3.Infrastructure/                 # Connects to the outside world (DB, Email, External API)
+│   ├── Persistence/                  # Data access
+│   │   ├── ApplicationDbContext.cs   # Entity Framework Core context
+│   │   ├── Configurations/           # Fluent API (relationships, indexes)
 │   │   └── Migrations/
-│   ├── Identity/                     # ระบบความปลอดภัยและสิทธิ์
+│   ├── Identity/                     # Security and authorisation
 │   │   ├── IdentityService.cs
-│   │   └── CurrentUserService.cs     # แกะข้อมูล User จาก JWT Token
-│   └── Services/                     # เครื่องมือภายนอก
+│   │   └── CurrentUserService.cs     # Extracts the user from the JWT
+│   └── Services/                     # External integrations
 │       ├── DateTimeService.cs
-│       └── EmailNotificationService.cs   # ส่งเมลแจ้งผู้อนุมัติคนถัดไป
+│       └── EmailNotificationService.cs   # Notifies the next approver by email
 │
-└── 4.WebApi/                         # ประตูหน้าด่าน (รับ HTTP Request / คืน Response)
-    ├── Controllers/                  # ตัวรับงาน (สั้นกระชับ — ส่งต่อให้ MediatR)
+└── 4.WebApi/                         # The front door (HTTP request → response)
+    ├── Controllers/                  # Thin — they just forward to MediatR
     │   ├── ApiControllerBase.cs
     │   ├── AuthController.cs
     │   └── ApprovalRequestsController.cs
     ├── Middleware/
-    │   └── GlobalExceptionMiddleware.cs   # ดักจับ Error → RFC 7807 Standard
-    ├── Program.cs                    # จุดเริ่มต้น + DI Registration
+    │   └── GlobalExceptionMiddleware.cs   # Turns errors into RFC 7807 responses
+    ├── Program.cs                    # Composition root + DI registration
     └── appsettings.json
 ```
 
@@ -164,44 +162,40 @@ EnterpriseApprovalSystem/
 
 ## Layer Responsibilities
 
-เมื่อพนักงานกด **"ยื่นคำขออนุมัติ"** จากหน้าจอ Angular แต่ละ Layer ใน .NET จะสอดประสานกันทำงานดังนี้
+What happens when an employee clicks **"Submit Request"** in the Angular UI — and how each .NET layer plays its part:
 
 ### Domain Layer
-> แกนกลางจิตวิญญาณของระบบ
 
-**หน้าที่:** เก็บกฎทางธุรกิจพื้นฐานที่ไม่มีวันเปลี่ยนแปลงตามเทคโนโลยี (Enterprise Business Rules) ประกอบด้วย Entities และ Enums
+**Responsibility:** holds the enterprise business rules that never change because of technology (Entities and Enums).
 
-**ตัวอย่างในโปรเจค:** `ApprovalRequest.cs` มี Method `.Approve()` หรือ `.Reject()` ที่เช็กตรรกะในตัวเอง — *"ถ้าสถานะปัจจุบันไม่ได้เป็น Pending จะมากดอนุมัติไม่ได้"* (ป้องกันข้อมูลเพี้ยนตั้งแต่ระดับโมเดล)
+**In this project:** `ApprovalRequest.cs` exposes `.Approve()` and `.Reject()` methods that self-validate — *"if the current status is not Pending, this approval is impossible"* — preventing inconsistent state at the model level.
 
 ### Application Layer
-> สมองกลผู้คุม Workflow
 
-**หน้าที่:** เป็นที่อยู่ของ Business Logic ทั้งหมด และร้อยเรียงกระบวนการทำงาน (Use Cases) ด้วย **CQRS Pattern (MediatR)** เพื่อแยกโค้ดสั่งการ (Command) ออกจากโค้ดดึงข้อมูล (Query)
+**Responsibility:** owns all the business logic and orchestrates use cases via the **CQRS pattern (MediatR)**, keeping write code (Commands) cleanly separated from read code (Queries).
 
-**ตัวอย่างในโปรเจค:** เมื่อ `CreateRequestCommandHandler` ได้รับข้อมูล จะทำงานตามลำดับ:
+**In this project:** when `CreateRequestCommandHandler` receives a request it:
 
-1. ถาม `IDateTime` ว่าเวลาปัจจุบันคือเมื่อใด
-2. สร้าง `ApprovalRequest` ตัวใหม่
-3. คำนวณหา **"ผู้มีอำนาจอนุมัติคนแรก"** ตามเงื่อนไขวงเงิน
-4. บันทึกผ่าน `IApplicationDbContext` *(ไม่รู้เลยว่าเบื้องหลังเป็น SQL Server หรือ Oracle)*
-5. สั่งส่ง Email แจ้งผู้อนุมัติคนถัดไป
+1. Asks `IDateTime` for the current time
+2. Constructs a new `ApprovalRequest`
+3. Resolves the **first authorised approver** based on the amount tier
+4. Persists via `IApplicationDbContext` — *unaware whether the backend is SQL Server or Oracle*
+5. Triggers an email to the next approver
 
 ### Infrastructure Layer
-> แรงงานผู้เชื่อมต่อโลกภายนอก
 
-**หน้าที่:** จัดการงาน Technical ที่ต้องคุยกับซอฟต์แวร์/ฮาร์ดแวร์ภายนอก โดย **Implement** ตาม Interfaces ที่ Application Layer ทิ้งไว้ให้
+**Responsibility:** handles all the technical work that talks to external software and hardware. It **implements** the interfaces the Application layer declares.
 
-**ตัวอย่างในโปรเจค:**
-- `ApplicationDbContext` (EF Core) → เชื่อมต่อ SQL Server จริง
-- `EmailNotificationService` → ต่อ SMTP Server หรือ SendGrid
-- ระบบจัดการสิทธิ์การเข้าถึงข้อมูล (Identity)
+**In this project:**
+- `ApplicationDbContext` (EF Core) → actually talks to SQL Server
+- `EmailNotificationService` → wires up SMTP or SendGrid
+- Identity service for authentication and authorisation
 
 ### WebApi Layer
-> ยามหน้าประตูเมือง
 
-**หน้าที่:** รับ Request จาก Angular ตรวจสอบ Format เบื้องต้น ส่งต่อให้ Application Layer แล้วแพ็คผลลัพธ์เป็น HTTP Response (`200 OK`, `400 BadRequest`, `401 Unauthorized`)
+**Responsibility:** the surface that the Angular client talks to. Accepts requests, performs basic shape validation, forwards to the Application layer, and packs the result back into an HTTP response (`200 OK`, `400 BadRequest`, `401 Unauthorized`).
 
-**ตัวอย่างในโปรเจค:** `ApprovalRequestsController` มีโค้ดสั้นมาก (2–3 บรรทัด/API) เพราะเพียงรับ JSON แล้วสั่ง `_mediator.Send(command)` ทันที พร้อม `GlobalExceptionMiddleware` คอยดักจับ Error ที่ Application Layer พ่นออกมา แล้วแปลงเป็น HTTP Response ที่อ่านเข้าใจง่ายฝั่ง Angular
+**In this project:** `ApprovalRequestsController` is intentionally tiny — each action is 2–3 lines that receive JSON and dispatch `_mediator.Send(command)`. `GlobalExceptionMiddleware` catches anything the Application layer throws and converts it into a human-readable HTTP response the Angular client can act on.
 
 ---
 

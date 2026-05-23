@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 
 // ---------------------------------------------------------------------------
-// TokenStorageService — wraps `localStorage` so the rest of the app does
+// TokenStorageService — wraps 'localStorage' so the rest of the app does
 // not have to deal with stringified JSON or storage keys.
 //
 // Isolating this also makes it easy to swap to sessionStorage / cookies / an

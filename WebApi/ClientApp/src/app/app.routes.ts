@@ -11,7 +11,7 @@ import { Permissions } from '@core/models/permissions';
 // supplies the sidebar + topbar chrome). Lazy-load each feature so the
 // initial bundle stays small.
 //
-// Route order matters — `**` (wildcard) must remain LAST.
+// Route order matters — ** (wildcard) must remain LAST.
 // ---------------------------------------------------------------------------
 
 export const APP_ROUTES: Routes = [
@@ -31,8 +31,6 @@ export const APP_ROUTES: Routes = [
       import('@shared/layout/shell/shell.component').then(m => m.ShellComponent),
     children: [
       // The landing page must be reachable by EVERY authenticated user
-      // regardless of role — /dashboard requires DashboardView which not
-      // every role holds (e.g. plain Employees). /requests (Mine scope) has
       // no permission requirement, so it's the safe default.
       { path: '', pathMatch: 'full', redirectTo: 'requests' },
 
