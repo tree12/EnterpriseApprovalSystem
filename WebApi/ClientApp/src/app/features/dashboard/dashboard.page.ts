@@ -10,15 +10,8 @@ import { DashboardApi } from './dashboard.api';
 import { DepartmentBarChartComponent } from './components/department-bar-chart.component';
 import { MetricCardComponent } from './components/metric-card.component';
 
-// ---------------------------------------------------------------------------
-// DashboardPage — manager / finance home screen.
-//
-// Loads `GET /dashboard/metrics` on init and renders:
-//   * 2 metric cards: pending tasks for me, total approved this month.
-//   * 1 bar chart:    approved amount by department (this month).
-//
-// All state is held in signals — the template stays declarative.
-// ---------------------------------------------------------------------------
+// Dashboard home for managers / finance. Loads metrics on init and
+// renders KPI cards + a per-department chart.
 
 @Component({
   selector: 'app-dashboard-page',
@@ -42,12 +35,7 @@ export class DashboardPage {
 
   protected readonly greeting = computed(() => {
     const name = this.auth.currentUser()?.fullName ?? '';
-    const hour = new Date().getHours();
-    const salutation =
-      hour < 12 ? 'Good morning' :
-      hour < 18 ? 'Good afternoon' :
-                  'Good evening';
-    return `${salutation}, ${name}`;
+    return `${salutationForNow()}, ${name}`;
   });
 
   protected readonly monthLabel = computed(() => {
@@ -71,4 +59,11 @@ export class DashboardPage {
       error:   ()   => { this.isLoading.set(false); }   // toast handled by interceptor
     });
   }
+}
+
+function salutationForNow(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
 }

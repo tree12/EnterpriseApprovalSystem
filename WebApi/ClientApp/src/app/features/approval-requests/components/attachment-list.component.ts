@@ -3,16 +3,9 @@ import { DatePipe } from '@angular/common';
 
 import { Attachment } from '@core/models/approval-request.models';
 import { NotificationService } from '@core/notification/notification.service';
-import { FileSizePipe } from '@shared/pipes/file-size.pipe';
 
-// ---------------------------------------------------------------------------
-// <app-attachment-list> — read-only table of attachments with an optional
-// upload button (parent decides whether uploading is allowed for the current
-// state and emits success via (uploaded) so the parent can refresh).
-//
-// We validate file size on the client (≤10MB) to match RequestSizeLimit on
-// the server controller. The server is still authoritative.
-// ---------------------------------------------------------------------------
+// List of attachments with an optional upload button.
+// Client-side validation (≤10MB, PDF/JPG/PNG) mirrors the server's limits.
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const ACCEPTED_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
@@ -21,45 +14,8 @@ const ACCEPTED_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
   selector: 'app-attachment-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, FileSizePipe],
-  template: `
-    <div class="space-y-3">
-      @if (attachments().length === 0) {
-        <p class="text-sm text-slate-500">No attachments yet</p>
-      } @else {
-        <ul class="divide-y divide-slate-200 border border-slate-200 rounded-md">
-          @for (att of attachments(); track att.id) {
-            <li class="flex items-center justify-between px-4 py-3 text-sm">
-              <div class="min-w-0">
-                <div class="font-medium text-slate-800 truncate">📎 {{ att.fileName }}</div>
-                <div class="text-xs text-slate-500">
-                  {{ att.contentType }} · {{ att.sizeBytes | fileSize }} · uploaded {{ att.uploadedAtUtc | date:'medium' }}
-                </div>
-              </div>
-            </li>
-          }
-        </ul>
-      }
-
-      @if (allowUpload()) {
-        <input
-          #fileInput
-          type="file"
-          class="hidden"
-          [accept]="acceptAttribute"
-          (change)="onFileChosen($event)"
-        />
-        <button
-          type="button"
-          class="btn-secondary"
-          [disabled]="isUploading()"
-          (click)="fileInput.click()"
-        >
-          @if (isUploading()) { Uploading… } @else { 📎 Attach file (PDF / JPG / PNG, ≤10MB) }
-        </button>
-      }
-    </div>
-  `
+  imports: [DatePipe],
+  templateUrl: './attachment-list.component.html'
 })
 export class AttachmentListComponent {
   readonly attachments = input.required<Attachment[]>();
@@ -98,5 +54,11 @@ export class AttachmentListComponent {
 
     this.isUploading.set(true);
     this.fileSelected.emit(file);
+  }
+
+  protected formatSize(bytes: number): string {
+    if (bytes < 1024)         return `${bytes} B`;
+    if (bytes < 1024 * 1024)  return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   }
 }

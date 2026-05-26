@@ -7,17 +7,8 @@ import { AuthService } from '../auth/auth.service';
 import { NotificationService } from '../notification/notification.service';
 import { ProblemDetails } from '../models/problem-details.model';
 
-// ---------------------------------------------------------------------------
-// errorInterceptor — turns HTTP failures into something the UI can act on:
-//
-//   * 401 → log the user out and bounce to /login (token expired or invalid).
-//   * 403 → toast "no permission" (the request was authenticated but blocked).
-//   * 4xx → toast the server-provided `detail` (validation, business rules).
-//   * 5xx → toast a generic "unexpected error" (server already logged it).
-//
-// Errors are still re-thrown so feature code can attach its own behaviour
-// (e.g. mark a form as invalid). The interceptor only handles UX defaults.
-// ---------------------------------------------------------------------------
+// Default UX for HTTP failures: 401 → logout, 403/4xx → toast detail,
+// 5xx → generic toast. Errors are re-thrown so callers can still react.
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);

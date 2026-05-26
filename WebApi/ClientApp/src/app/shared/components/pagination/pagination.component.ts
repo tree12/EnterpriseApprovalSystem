@@ -1,38 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
-// ---------------------------------------------------------------------------
-// <app-pagination> — emits page-change events, doesn't own the data.
-// Parent supplies `pageNumber`, `totalPages`, `totalCount`; on click we emit
-// the requested page number through (pageChange).
-// ---------------------------------------------------------------------------
+// Emits (pageChange) — parent owns the data.
 
 @Component({
   selector: 'app-pagination',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="flex items-center justify-between border-t border-slate-200 pt-4">
-      <p class="text-sm text-slate-600">
-        Page <span class="font-medium">{{ pageNumber() }}</span> of
-        <span class="font-medium">{{ totalPages() }}</span>
-        <span class="text-slate-400"> · {{ totalCount() }} items total</span>
-      </p>
-      <div class="flex gap-2">
-        <button
-          type="button"
-          class="btn-secondary"
-          [disabled]="!hasPrevious()"
-          (click)="goTo(pageNumber() - 1)"
-        >Previous</button>
-        <button
-          type="button"
-          class="btn-secondary"
-          [disabled]="!hasNext()"
-          (click)="goTo(pageNumber() + 1)"
-        >Next</button>
-      </div>
-    </div>
-  `
+  templateUrl: './pagination.component.html'
 })
 export class PaginationComponent {
   readonly pageNumber = input.required<number>();

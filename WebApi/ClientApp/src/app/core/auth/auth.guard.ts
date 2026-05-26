@@ -3,11 +3,7 @@ import { CanActivateFn, Router } from '@angular/router';
 
 import { AuthService } from './auth.service';
 
-// ---------------------------------------------------------------------------
-// authGuard — protects routes that require an authenticated session.
-// Unauthenticated users are bounced to /login, with `returnUrl` preserved so
-// they land back where they wanted after signing in.
-// ---------------------------------------------------------------------------
+// Bounces unauthenticated users to /login, preserving returnUrl.
 
 export const authGuard: CanActivateFn = (_route, state) => {
   const auth = inject(AuthService);

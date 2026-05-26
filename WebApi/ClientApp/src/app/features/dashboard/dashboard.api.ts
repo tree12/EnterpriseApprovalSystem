@@ -1,19 +1,15 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { ApiClientService } from '@core/http/api-client.service';
+import { environment } from '@env/environment';
 import { DashboardMetrics } from '@core/models/dashboard.models';
-
-// ---------------------------------------------------------------------------
-// DashboardApi — typed wrapper around /api/dashboard endpoints.
-// One narrow seam per feature keeps backend dependencies explicit.
-// ---------------------------------------------------------------------------
 
 @Injectable({ providedIn: 'root' })
 export class DashboardApi {
-  private readonly api = inject(ApiClientService);
+  private readonly http = inject(HttpClient);
 
   getMetrics(): Observable<DashboardMetrics> {
-    return this.api.get<DashboardMetrics>('dashboard/metrics');
+    return this.http.get<DashboardMetrics>(`${environment.apiBaseUrl}/dashboard/metrics`);
   }
 }

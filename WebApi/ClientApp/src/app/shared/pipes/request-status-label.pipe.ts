@@ -2,10 +2,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 import { RequestStatus } from '@core/models/request-status.enum';
 
-// ---------------------------------------------------------------------------
-// requestStatusLabel — turns a RequestStatus enum value into a human-readable
-// label suitable for badges, tables, and detail screens.
-// ---------------------------------------------------------------------------
+// RequestStatus → human-readable label.
 
 const LABELS: Readonly<Record<RequestStatus, string>> = {
   [RequestStatus.Draft]:            'Draft',

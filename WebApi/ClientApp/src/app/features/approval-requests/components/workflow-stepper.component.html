@@ -1,0 +1,35 @@
+<ol class="space-y-4">
+  @for (step of steps(); track step.stepOrder) {
+    <li class="flex gap-4">
+      <div class="flex flex-col items-center">
+        <div
+          class="h-9 w-9 rounded-full flex items-center justify-center text-sm font-semibold"
+          [class]="chipClass(step)"
+        >{{ chipIcon(step) }}</div>
+        @if (!$last) {
+          <div class="w-px flex-1 bg-slate-200 mt-2"></div>
+        }
+      </div>
+
+      <div class="flex-1 pb-4">
+        <div class="text-sm font-medium text-slate-800">
+          Step {{ step.stepOrder }} · {{ roleLabel(step.requiredRole) }}
+        </div>
+        <div class="text-sm text-slate-500">Approver: {{ step.approverName }}</div>
+
+        @if (step.isCompleted) {
+          <div class="mt-1 text-xs text-slate-500">
+            {{ step.completedAtUtc | date:'medium' }}
+          </div>
+          @if (step.comment) {
+            <div class="mt-2 text-sm text-slate-600 bg-slate-50 border border-slate-200 rounded px-3 py-2">
+              💬 {{ step.comment }}
+            </div>
+          }
+        } @else {
+          <div class="mt-1 text-xs text-amber-600">Pending</div>
+        }
+      </div>
+    </li>
+  }
+</ol>

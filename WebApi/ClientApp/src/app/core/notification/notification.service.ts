@@ -1,14 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 
-// ---------------------------------------------------------------------------
-// NotificationService — a tiny pub/sub for transient toast messages.
-//
-// Components push messages via `success/error/warning/info`, and the
-// `<app-notification-host>` (mounted once at the app root) renders them.
-//
-// We deliberately avoid pulling in a third-party toast library so the
-// dependency surface stays small and the component is fully restylable.
-// ---------------------------------------------------------------------------
+// Tiny pub/sub for transient toast messages.
+// Push via success/error/warning/info; <app-notification-host> renders them.
 
 export type ToastKind = 'success' | 'error' | 'warning' | 'info';
 

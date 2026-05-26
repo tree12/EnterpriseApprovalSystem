@@ -1,7 +1,8 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { ApiClientService } from '@core/http/api-client.service';
+import { environment } from '@env/environment';
 import {
   ApprovalRequestDetail, ApprovalRequestSummary, CreateDraftCommand,
   RequestScope, UpdateDraftCommand
@@ -9,12 +10,7 @@ import {
 import { PaginatedList } from '@core/models/paginated-list.model';
 import { RequestStatus } from '@core/models/request-status.enum';
 
-// ---------------------------------------------------------------------------
-// ApprovalRequestsApi — typed wrapper over `/api/approvalrequests/*`.
-//
-// One method per HTTP endpoint, named after the use case rather than the
-// verb. Feature pages call these directly; they never reach for HttpClient.
-// ---------------------------------------------------------------------------
+// Typed wrapper over `/api/approvalrequests/*`. One method per use case.
 
 export interface ListQuery {
   scope: RequestScope;
@@ -25,54 +21,61 @@ export interface ListQuery {
 
 @Injectable({ providedIn: 'root' })
 export class ApprovalRequestsApi {
-  private readonly api = inject(ApiClientService);
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = `${environment.apiBaseUrl}/approvalrequests`;
 
   // ─── Read ───────────────────────────────────────────────────────────
 
   list(query: ListQuery): Observable<PaginatedList<ApprovalRequestSummary>> {
-    return this.api.get<PaginatedList<ApprovalRequestSummary>>('approvalrequests', {
-      scope:      query.scope,
-      status:     query.status ?? null,
-      pageNumber: query.pageNumber ?? 1,
-      pageSize:   query.pageSize   ?? 20
-    });
+    let params = new HttpParams()
+      .set('scope',      query.scope)
+      .set('pageNumber', query.pageNumber ?? 1)
+      .set('pageSize',   query.pageSize   ?? 20);
+
+    if (query.status !== null && query.status !== undefined) {
+      params = params.set('status', query.status);
+    }
+
+    return this.http.get<PaginatedList<ApprovalRequestSummary>>(this.baseUrl, { params });
   }
 
   getById(id: number): Observable<ApprovalRequestDetail> {
-    return this.api.get<ApprovalRequestDetail>(`approvalrequests/${id}`);
+    return this.http.get<ApprovalRequestDetail>(`${this.baseUrl}/${id}`);
   }
 
   // ─── Write ──────────────────────────────────────────────────────────
 
   createDraft(command: CreateDraftCommand): Observable<number> {
-    return this.api.post<number>('approvalrequests', command);
+    return this.http.post<number>(this.baseUrl, command);
   }
 
   updateDraft(command: UpdateDraftCommand): Observable<void> {
-    return this.api.put<void>(`approvalrequests/${command.id}`, command);
+    return this.http.put<void>(`${this.baseUrl}/${command.id}`, command);
   }
 
   // ─── Workflow transitions ──────────────────────────────────────────
 
   submit(id: number): Observable<void> {
-    return this.api.post<void>(`approvalrequests/${id}/submit`, {});
+    return this.http.post<void>(`${this.baseUrl}/${id}/submit`, {});
   }
 
   approve(id: number, comment: string | null): Observable<void> {
-    return this.api.post<void>(`approvalrequests/${id}/approve`, { comment });
+    return this.http.post<void>(`${this.baseUrl}/${id}/approve`, { comment });
   }
 
   reject(id: number, reason: string): Observable<void> {
-    return this.api.post<void>(`approvalrequests/${id}/reject`, { reason });
+    return this.http.post<void>(`${this.baseUrl}/${id}/reject`, { reason });
   }
 
   pay(id: number): Observable<void> {
-    return this.api.post<void>(`approvalrequests/${id}/pay`, {});
+    return this.http.post<void>(`${this.baseUrl}/${id}/pay`, {});
   }
 
   // ─── Attachments ───────────────────────────────────────────────────
 
   uploadAttachment(requestId: number, file: File): Observable<number> {
-    return this.api.upload<number>(`approvalrequests/${requestId}/attachments`, file);
+    const form = new FormData();
+    form.append('file', file, file.name);
+    return this.http.post<number>(`${this.baseUrl}/${requestId}/attachments`, form);
   }
 }

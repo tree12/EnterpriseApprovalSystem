@@ -4,16 +4,10 @@ import { CanActivateFn, Router } from '@angular/router';
 import { PermissionKey } from '../models/permissions';
 import { AuthService } from './auth.service';
 
-// ---------------------------------------------------------------------------
-// requirePermission — factory that returns a guard checking the user has
-// AT LEAST ONE of the supplied permission keys.
+// Guard requiring the user holds AT LEAST ONE of the listed permissions.
+// Failure → redirect to /requests (the permission-free landing page).
 //
-// Usage in route config:
-//   { path: 'audit',
-//     canActivate: [authGuard, requirePermission(Permissions.AuditView)],
-//     ...
-//   }
-// ---------------------------------------------------------------------------
+// Usage: { canActivate: [authGuard, requirePermission(Permissions.AuditView)] }
 
 export function requirePermission(...permissions: PermissionKey[]): CanActivateFn {
   return () => {
@@ -22,7 +16,8 @@ export function requirePermission(...permissions: PermissionKey[]): CanActivateF
 
     if (auth.hasAny(...permissions)) return true;
 
-    // The user is logged in but lacks the right. Send them to /requests, which is permission-free and acts as the universal home page.
+    // NEVER redirect to '/' — '/' redirects into the protected tree and
+    // would loop on guard failure.
     return router.createUrlTree(['/requests']);
   };
 }

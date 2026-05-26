@@ -4,31 +4,29 @@ import { RouterOutlet } from '@angular/router';
 import { SidebarComponent } from '../sidebar/sidebar.component';
 import { TopbarComponent } from '../topbar/topbar.component';
 
-// ---------------------------------------------------------------------------
-// <app-shell> — the chrome that surrounds every authenticated page.
-// Composed of <app-sidebar>, <app-topbar>, and a <router-outlet>.
-//
-// Used as a parent route in `app.routes.ts`, so all child routes inherit
-// the chrome without each page having to re-import the layout pieces.
-// ---------------------------------------------------------------------------
+// Authenticated layout: sidebar + topbar + <router-outlet>.
+// Used as the parent route for every protected page.
+/**
+ viewport = 100vh
+┌────────────────────────────────────────┐
+│ <div h-screen flex>                    │ ← shell: ตายตัว 100vh
+│ ┌──────┬─────────────────────────────┐ │
+│ │      │ <app-topbar/>               │ │
+│ │ side │─────────────────────────────│ │
+│ │ bar  │ <main flex-1                │ │
+│ │      │       overflow-y-auto>      │ │
+│ │ h-   │  ▲ content scroll ภายใน    │ │
+│ │ screen│  │ ที่นี่ ไม่ใช่ window    │ │
+│ │      │  ▼                          │ │
+│ └──────┴─────────────────────────────┘ │
+└────────────────────────────────────────┘
+ **/
 
 @Component({
   selector: 'app-shell',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterOutlet, SidebarComponent, TopbarComponent],
-  template: `
-    <div class="min-h-screen flex bg-slate-50">
-      <app-sidebar />
-
-      <div class="flex-1 flex flex-col min-w-0">
-        <app-topbar />
-
-        <main class="flex-1 p-6 overflow-y-auto">
-          <router-outlet />
-        </main>
-      </div>
-    </div>
-  `
+  templateUrl: './shell.component.html'
 })
 export class ShellComponent {}

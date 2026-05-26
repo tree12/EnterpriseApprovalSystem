@@ -10,13 +10,3 @@ export interface PaginatedList<T> {
   hasPrevious: boolean;
   hasNext: boolean;
 }
-
-export const EMPTY_PAGE = <T>(): PaginatedList<T> => ({
-  items: [],
-  pageNumber: 1,
-  pageSize: 20,
-  totalCount: 0,
-  totalPages: 0,
-  hasPrevious: false,
-  hasNext: false
-});

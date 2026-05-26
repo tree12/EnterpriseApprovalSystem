@@ -1,0 +1,21 @@
+<div class="flex items-center justify-between border-t border-slate-200 pt-4">
+  <p class="text-sm text-slate-600">
+    Page <span class="font-medium">{{ pageNumber() }}</span> of
+    <span class="font-medium">{{ totalPages() }}</span>
+    <span class="text-slate-400"> · {{ totalCount() }} items total</span>
+  </p>
+  <div class="flex gap-2">
+    <button
+      type="button"
+      class="btn-secondary"
+      [disabled]="!hasPrevious()"
+      (click)="goTo(pageNumber() - 1)"
+    >Previous</button>
+    <button
+      type="button"
+      class="btn-secondary"
+      [disabled]="!hasNext()"
+      (click)="goTo(pageNumber() + 1)"
+    >Next</button>
+  </div>
+</div>

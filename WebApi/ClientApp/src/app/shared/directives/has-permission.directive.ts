@@ -3,18 +3,10 @@ import { Directive, Input, TemplateRef, ViewContainerRef, inject } from '@angula
 import { AuthService } from '@core/auth/auth.service';
 import { PermissionKey } from '@core/models/permissions';
 
-// ---------------------------------------------------------------------------
-// [hasPermission] structural directive — renders content only when the
-// current user has AT LEAST ONE of the specified permissions.
+// *hasPermission — render content when the user has any of the listed perms.
+// UI affordance only; the API re-validates every request.
 //
-// Usage:
-//   <button *hasPermission="[Permissions.RequestApprove]">Approve</button>
-//
-// Notes:
-//   * This is a UI affordance, NOT a security boundary. The API re-checks.
-//   * We pick `hasAny` semantics (any-of) because most buttons unlock when
-//     the user holds either Approve or Admin — fewer template gymnastics.
-// ---------------------------------------------------------------------------
+// Usage: <button *hasPermission="[Permissions.RequestApprove]">Approve</button>
 
 @Directive({
   selector: '[hasPermission]',

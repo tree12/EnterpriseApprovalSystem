@@ -5,7 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
 import { ApprovalRequestDetail } from '@core/models/approval-request.models';
 import { Permissions } from '@core/models/permissions';
-import { RequestStatus, isPending } from '@core/models/request-status.enum';
+import { RequestStatus } from '@core/models/request-status.enum';
 import { NotificationService } from '@core/notification/notification.service';
 
 import { ConfirmDialogComponent } from '@shared/components/confirm-dialog/confirm-dialog.component';
@@ -20,22 +20,9 @@ import { AttachmentListComponent } from '../components/attachment-list.component
 import { RejectDialogComponent } from '../components/reject-dialog.component';
 import { WorkflowStepperComponent } from '../components/workflow-stepper.component';
 
-// ---------------------------------------------------------------------------
-// RequestDetailPage — the workflow control panel for a single request.
-//
-// Renders three columns of information:
-//   • Header card: number, title, type, amount, status, requester
-//   • Steps card:  vertical timeline of each approval step
-//   • Side card:   justification + attachments + workflow actions
-//
-// Actions available depend on:
-//   1. Current request state (Draft / Pending* / Approved / Rejected / Paid)
-//   2. Permissions of the current user (Create / Approve / FinanceProcess)
-//   3. Ownership (only the requester can edit/submit their own draft)
-//
-// All "is this action allowed?" rules are pulled into named `can*()` computeds
-// so the template stays readable.
-// ---------------------------------------------------------------------------
+// Workflow control panel for one request.
+// Which actions are available depends on state + permissions + ownership —
+// each rule is a named `can*()` computed to keep the template readable.
 
 @Component({
   selector: 'app-request-detail-page',
@@ -72,10 +59,6 @@ export class RequestDetailPage {
 
   private readonly requestId = Number(this.route.snapshot.paramMap.get('id'));
 
-  // -------------------------------------------------------------------------
-  // Derived view-state — keeps the template free of `if`/`else if` chains.
-  // -------------------------------------------------------------------------
-
   protected readonly isOwner = computed(() => {
     const me = this.auth.currentUser()?.id;
     const owner = this.detail()?.requestedById;
@@ -90,8 +73,14 @@ export class RequestDetailPage {
 
   protected readonly canApproveOrReject = computed(() => {
     const d = this.detail();
-    if (!d || !isPending(d.status))                       return false;
-    if (!this.auth.has(Permissions.RequestApprove))       return false;
+    if (!d) return false;
+
+    const isPending = d.status === RequestStatus.PendingManager
+                   || d.status === RequestStatus.PendingHead
+                   || d.status === RequestStatus.PendingExecutive;
+    if (!isPending) return false;
+
+    if (!this.auth.has(Permissions.RequestApprove)) return false;
 
     // Only the approver assigned to the *next* pending step may act on it.
     const me = this.auth.currentUser()?.id;
@@ -113,10 +102,6 @@ export class RequestDetailPage {
     this.load();
   }
 
-  // -------------------------------------------------------------------------
-  // Data
-  // -------------------------------------------------------------------------
-
   private load(): void {
     this.isLoading.set(true);
     this.api.getById(this.requestId).subscribe({
@@ -125,11 +110,8 @@ export class RequestDetailPage {
     });
   }
 
-  // -------------------------------------------------------------------------
-  // Workflow actions — each follows the same shape:
-  //   set working → call API → on success: refresh + toast + close dialog
-  //   on error: just unset working (interceptor toasts the message)
-  // -------------------------------------------------------------------------
+  // Each workflow action: set working → call API → on success refresh +
+  // toast + close dialog. On error just unset working (interceptor toasts).
 
   protected confirmSubmit(): void {
     this.showSubmitConfirm.set(false);
@@ -161,10 +143,6 @@ export class RequestDetailPage {
       error: () => this.attachmentsRef?.reset()
     });
   }
-
-  // -------------------------------------------------------------------------
-  // Helpers
-  // -------------------------------------------------------------------------
 
   private runAction(action$: { subscribe: (o: { next: () => void; error: () => void }) => unknown }, message: string): void {
     this.isWorking.set(true);

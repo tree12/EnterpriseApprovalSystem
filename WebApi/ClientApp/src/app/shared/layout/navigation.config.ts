@@ -1,14 +1,7 @@
 import { PermissionKey, Permissions } from '@core/models/permissions';
 
-// ---------------------------------------------------------------------------
-// Sidebar navigation model.
-//
-// Each item lists the permission(s) required to display it. Items with no
-// permissions are visible to every authenticated user (e.g. "My Requests").
-//
-// Keeping this declarative makes adding a new menu entry a one-liner without
-// touching the sidebar template.
-// ---------------------------------------------------------------------------
+// Sidebar menu. Items without `requires` are visible to everyone.
+// Items with `requires` show only when the user holds at least one permission.
 
 export interface NavItem {
   readonly label: string;

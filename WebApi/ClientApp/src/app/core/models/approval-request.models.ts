@@ -3,9 +3,7 @@ import { RequestStatus } from './request-status.enum';
 import { RequestType } from './request-type.enum';
 import { RoleType } from './role-type.enum';
 
-// ---------------------------------------------------------------------------
-// Queries
-// ---------------------------------------------------------------------------
+// ─── Queries ──────────────────────────────────────────────────────────────
 
 export enum RequestScope {
   Mine              = 0,
@@ -65,9 +63,7 @@ export interface ApprovalRequestDetail {
   attachments: Attachment[];
 }
 
-// ---------------------------------------------------------------------------
-// Commands
-// ---------------------------------------------------------------------------
+// ─── Commands ─────────────────────────────────────────────────────────────
 
 export interface CreateDraftCommand {
   type: RequestType;

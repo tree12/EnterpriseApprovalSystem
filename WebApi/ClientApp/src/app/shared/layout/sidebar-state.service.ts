@@ -1,16 +1,8 @@
 import { Injectable, signal } from '@angular/core';
 
-// ---------------------------------------------------------------------------
-// SidebarStateService — shared open/close state for the mobile sidebar.
-//
-// Owned by neither topbar nor sidebar individually; both inject this service
-// to coordinate. The topbar's hamburger button toggles it, the sidebar
-// reads it to slide in/out, and clicking a nav link closes it (so on mobile
-// the user actually sees the new page they navigated to).
-//
-// On desktop (md+ breakpoint) this state is effectively ignored — the
-// sidebar is always visible thanks to `md:translate-x-0`.
-// ---------------------------------------------------------------------------
+// Shared open/close state for the mobile sidebar.
+// Topbar toggles it; sidebar reads it; nav-link clicks close it.
+// Desktop ignores this state (sidebar is always visible).
 
 @Injectable({ providedIn: 'root' })
 export class SidebarStateService {

@@ -8,14 +8,14 @@ Talks to the ASP.NET Web API in [`../`](../) over JWT + JSON.
 - **Angular 21** — standalone components, signals, new control-flow (`@if` / `@for` / `@switch`), `inject()`
 - **TailwindCSS 3** — utility classes; reusable intent classes in [`src/styles.scss`](src/styles.scss)
 - **ng2-charts + Chart.js** — dashboard visualisation
-- **TypeScript 5.6** — strict mode
+- **TypeScript 5.9** — strict mode
 
 ## Quick start
 
 ```bash
 cd WebApi/ClientApp
 npm install
-npm start            # http://localhost:4200, proxies to https://localhost:7264
+npm start            # http://localhost:4200, calls https://localhost:7264/api
 ```
 
 The dev server reads [`src/environments/environment.development.ts`](src/environments/environment.development.ts);
@@ -45,8 +45,8 @@ to maximise cohesion within each folder and minimise cross-folder dependencies.
 ```
 src/app/
 ├── core/                      # singletons; no UI
-│   ├── auth/                  # AuthService, guards, JWT interceptor, token storage
-│   ├── http/                  # ApiClientService, error interceptor, base-URL token
+│   ├── auth/                  # AuthService (token + user), guards, JWT interceptor
+│   ├── http/                  # error interceptor
 │   ├── notification/          # NotificationService (toast pub/sub)
 │   └── models/                # DTOs / enums — mirror the C# backend 1:1
 │
@@ -54,7 +54,7 @@ src/app/
 │   ├── layout/                # ShellComponent + SidebarComponent + TopbarComponent
 │   ├── components/            # status-badge, pagination, loading-spinner, …
 │   ├── directives/            # [hasPermission]
-│   ├── pipes/                 # thaiCurrency, requestStatusLabel, fileSize, …
+│   ├── pipes/                 # thaiCurrency, requestStatusLabel, requestTypeLabel
 │   └── notification/          # <app-notification-host>
 │
 └── features/                  # bounded contexts; each owns its api + pages
@@ -89,21 +89,20 @@ Features may import freely from `core/` and `shared/`, but **never from each oth
 | `/requests/:id/edit`      | `RequestFormPage` (edit draft)         | `authGuard` + `Request:Create`     |
 | `/audit`                  | `AuditLogsPage`                        | `authGuard` + `Audit:View`         |
 
+The empty path `/` redirects to `/requests` — a permission-free landing page
+that every authenticated user can reach. Roles without `Dashboard:View`
+(e.g. plain Employees) are not bounced into a redirect loop on first load.
+
 ## Key design decisions
 
-- **Standalone components everywhere** — no NgModules.
-  Each component declares its own imports, which makes dependencies obvious.
-- **Signals for state** — `AuthService`, `NotificationService`, every page —
-  no manual subscription bookkeeping.
-- **One API service per feature** (`*.api.ts`) — keeps URL strings and DTO
-  typing close to the screens that use them.
-- **The error interceptor handles every HTTP failure** —
-  401 → log out, 403 → toast, 4xx → toast `detail`, 5xx → generic toast.
-  Feature code only needs to handle the *successful* path.
-- **The `[hasPermission]` directive is a UI affordance, not a security check** —
-  the API always re-validates on every request.
-- **URL is the source of truth for list filters** —
-  page number and status filter live in `?page=…&status=…` so views are bookmarkable.
+- **Standalone components everywhere** — no NgModules. Each component declares its own imports.
+- **Signals for state** — `AuthService`, `NotificationService`, every page — no manual subscription bookkeeping.
+- **One API service per feature** (`*.api.ts`) — calls `HttpClient` directly with `${environment.apiBaseUrl}/...`. No wrapper layer.
+- **The error interceptor handles every HTTP failure** — 401 → log out, 403 → toast, 4xx → toast `detail`, 5xx → generic toast. Feature code only handles the *successful* path.
+- **The `[hasPermission]` directive is a UI affordance, not a security check** — the API always re-validates on every request.
+- **URL is the source of truth for list filters** — page number and status filter live in `?page=…&status=…` so views are bookmarkable.
+- **No utility unless reused 3+ times** — single-use helpers are inlined; cross-cutting helpers (toast service, label pipes used by multiple screens) earn their own files.
+- **Explicit over clever** — `if/else` over nested ternaries, direct `HttpClient` calls over a generic API wrapper, plain `localStorage` calls in `AuthService` instead of a single-use storage service.
 
 ## Build
 

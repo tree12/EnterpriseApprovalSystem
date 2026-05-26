@@ -14,16 +14,8 @@ import { RequestTypeLabelPipe } from '@shared/pipes/request-type-label.pipe';
 
 import { ApprovalRequestsApi } from '../approval-requests.api';
 
-// ---------------------------------------------------------------------------
-// RequestFormPage — single form that handles BOTH "create new draft" and
-// "edit existing draft". Mode is decided by the route param:
-//
-//   /requests/new        → create mode
-//   /requests/:id/edit   → edit mode (only allowed while status=Draft)
-//
-// Keeping the two flows in one component avoids duplicating field
-// definitions, validators, and the Tailwind layout.
-// ---------------------------------------------------------------------------
+// One form for both create (`/requests/new`) and edit (`/requests/:id/edit`).
+// Editing is only allowed while status === Draft.
 
 @Component({
   selector: 'app-request-form-page',
@@ -64,8 +56,7 @@ export class RequestFormPage {
     ]]
   });
 
-  // Tier hint — purely informational; helps the user understand who will
-  // approve their request before they submit it.
+  // Informational — tells the user who will need to approve.
   protected readonly tierHint = computed(() => describeTier(this.form.controls.amount.value));
 
   constructor() {
@@ -76,10 +67,6 @@ export class RequestFormPage {
       this.loadDraft(id);
     }
   }
-
-  // -------------------------------------------------------------------------
-  // Submit
-  // -------------------------------------------------------------------------
 
   protected save(): void {
     if (this.form.invalid || this.isSubmitting()) {
@@ -103,10 +90,6 @@ export class RequestFormPage {
       });
     }
   }
-
-  // -------------------------------------------------------------------------
-  // Helpers
-  // -------------------------------------------------------------------------
 
   private loadDraft(id: number): void {
     this.isLoading.set(true);
@@ -143,10 +126,7 @@ export class RequestFormPage {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Local helper — explains which approval tier the entered amount falls into.
-// Pure function (no Angular awareness) → easy to unit test.
-// ---------------------------------------------------------------------------
+// Describes which approval tier the entered amount falls into.
 function describeTier(amount: number): string {
   if (amount <= 0)                                  return '— Enter an amount above —';
   if (amount <= ApprovalLimits.ManagerOnlyLimit)    return `Line Manager only (amount ≤ ${formatBaht(ApprovalLimits.ManagerOnlyLimit)})`;

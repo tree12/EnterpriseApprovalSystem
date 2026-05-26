@@ -4,15 +4,8 @@ import { requirePermission } from '@core/auth/permission.guard';
 import { RequestScope } from '@core/models/approval-request.models';
 import { Permissions } from '@core/models/permissions';
 
-// ---------------------------------------------------------------------------
-// Approval Requests sub-routes.
-//
-// Order matters in Angular routing — list this AFTER `new` and `inbox`
-// so '/requests/new' is not swallowed by '/requests/:id'.
-//
-// Each list route reuses the same component, but passes a different
-// `data.scope` so the component knows which view to render.
-// ---------------------------------------------------------------------------
+// Order matters — static paths (new/inbox/all) must come BEFORE `:id`
+// so '/requests/new' is not matched as a detail route.
 
 export const APPROVAL_REQUESTS_ROUTES: Routes = [
   // ─── Static list endpoints ─────────────────────────────────────────

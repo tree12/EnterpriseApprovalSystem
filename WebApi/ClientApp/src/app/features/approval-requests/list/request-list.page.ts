@@ -4,9 +4,11 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 import { Permissions } from '@core/models/permissions';
-import { RequestScope } from '@core/models/approval-request.models';
+import {
+  ApprovalRequestSummary, RequestScope
+} from '@core/models/approval-request.models';
 import { ALL_REQUEST_STATUSES, RequestStatus } from '@core/models/request-status.enum';
-import { EMPTY_PAGE, PaginatedList } from '@core/models/paginated-list.model';
+import { PaginatedList } from '@core/models/paginated-list.model';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { LoadingSpinnerComponent } from '@shared/components/loading-spinner/loading-spinner.component';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
@@ -18,21 +20,9 @@ import { RequestTypeLabelPipe } from '@shared/pipes/request-type-label.pipe';
 import { ThaiCurrencyPipe } from '@shared/pipes/thai-currency.pipe';
 
 import { ApprovalRequestsApi } from '../approval-requests.api';
-import { ApprovalRequestSummary } from '@core/models/approval-request.models';
 
-// ---------------------------------------------------------------------------
-// RequestListPage — drives three URL-routed views with one component:
-//
-//   /requests          → scope=Mine               "My Requests"
-//   /requests/inbox    → scope=PendingMyApproval  "My Inbox"
-//   /requests/all      → scope=All                "All Requests"
-//
-// The route's `data.scope` decides the scope; the table and filter UI are
-// otherwise identical, so we keep ONE component instead of three.
-//
-// All filter state lives in the URL query string (status, page) so users can
-// bookmark and share filtered views.
-// ---------------------------------------------------------------------------
+// One component drives three list views — route data.scope decides which.
+// Filter state (status, page) lives in the URL so views are bookmarkable.
 
 interface ScopeConfig {
   readonly title: string;
@@ -62,6 +52,11 @@ const SCOPE_META: Readonly<Record<RequestScope, ScopeConfig>> = {
   }
 };
 
+const EMPTY_PAGE: PaginatedList<ApprovalRequestSummary> = {
+  items: [], pageNumber: 1, pageSize: 20, totalCount: 0, totalPages: 0,
+  hasPrevious: false, hasNext: false
+};
+
 @Component({
   selector: 'app-request-list-page',
   standalone: true,
@@ -85,14 +80,16 @@ export class RequestListPage {
   protected readonly scope = this.route.snapshot.data['scope'] as RequestScope;
   protected readonly meta  = SCOPE_META[this.scope];
 
-  // Live page state.
-  protected readonly page      = signal<PaginatedList<ApprovalRequestSummary>>(EMPTY_PAGE());
+  protected readonly page      = signal<PaginatedList<ApprovalRequestSummary>>(EMPTY_PAGE);
   protected readonly isLoading = signal(true);
   protected readonly Permissions = Permissions;
   protected readonly statusOptions = ALL_REQUEST_STATUSES;
 
-  // Filter signals — sourced from the URL so refreshing keeps the view.
-  protected readonly queryParams = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap });
+  // Filter state sourced from the URL so refreshing keeps the view.
+  private readonly queryParams = toSignal(
+    this.route.queryParamMap,
+    { initialValue: this.route.snapshot.queryParamMap }
+  );
 
   protected readonly currentStatus = computed<RequestStatus | null>(() => {
     const raw = this.queryParams().get('status');
@@ -112,10 +109,6 @@ export class RequestListPage {
     this.route.queryParamMap.subscribe(() => this.fetch());
   }
 
-  // -------------------------------------------------------------------------
-  // Event handlers — these write to the URL; fetch() re-runs reactively.
-  // -------------------------------------------------------------------------
-
   protected onStatusChange(value: string): void {
     const status = value === '' ? null : Number(value);
     this.updateQueryParams({ status, page: 1 });
@@ -129,10 +122,6 @@ export class RequestListPage {
     this.updateQueryParams({ status: null, page: 1 });
   }
 
-  // -------------------------------------------------------------------------
-  // Data fetching
-  // -------------------------------------------------------------------------
-
   private fetch(): void {
     this.isLoading.set(true);
     this.api
@@ -143,15 +132,15 @@ export class RequestListPage {
         pageSize:   20
       })
       .subscribe({
-        next:  result => { this.page.set(result);    this.isLoading.set(false); },
-        error: ()     => { this.page.set(EMPTY_PAGE()); this.isLoading.set(false); }
+        next:  result => { this.page.set(result);     this.isLoading.set(false); },
+        error: ()     => { this.page.set(EMPTY_PAGE); this.isLoading.set(false); }
       });
   }
 
   private updateQueryParams(patch: Record<string, unknown>): void {
     this.router.navigate([], {
-      relativeTo:        this.route,
-      queryParams:       patch,
+      relativeTo:          this.route,
+      queryParams:         patch,
       queryParamsHandling: 'merge'
     });
   }

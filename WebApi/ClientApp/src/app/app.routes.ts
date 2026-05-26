@@ -4,15 +4,8 @@ import { authGuard } from '@core/auth/auth.guard';
 import { requirePermission } from '@core/auth/permission.guard';
 import { Permissions } from '@core/models/permissions';
 
-// ---------------------------------------------------------------------------
-// Top-level routes.
-//
-// Anything visible to authenticated users lives under the shell (which
-// supplies the sidebar + topbar chrome). Lazy-load each feature so the
-// initial bundle stays small.
-//
-// Route order matters — ** (wildcard) must remain LAST.
-// ---------------------------------------------------------------------------
+// Authenticated routes live under the shell (sidebar + topbar chrome).
+// Wildcard `**` must remain LAST.
 
 export const APP_ROUTES: Routes = [
 

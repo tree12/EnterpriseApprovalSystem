@@ -49,7 +49,7 @@
               <td class="px-4 py-3 text-xs font-mono text-slate-600">{{ log.timestampUtc | date:'medium' }}</td>
               <td class="px-4 py-3 text-slate-700">{{ log.userName ?? '— system —' }}</td>
               <td class="px-4 py-3">
-                <span class="badge bg-slate-100 text-slate-700">{{ log.actionType | auditActionLabel }}</span>
+                <span class="badge bg-slate-100 text-slate-700">{{ actionLabel(log.actionType) }}</span>
               </td>
               <td class="px-4 py-3 text-slate-700">
                 <span class="font-mono text-xs">{{ log.entityName }} #{{ log.entityId }}</span>

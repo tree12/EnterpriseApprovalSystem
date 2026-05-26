@@ -2,25 +2,34 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 
+import { AuditActionType } from '@core/models/audit-action-type.enum';
 import { AuditLog } from '@core/models/audit-log.models';
-import { EMPTY_PAGE, PaginatedList } from '@core/models/paginated-list.model';
+import { PaginatedList } from '@core/models/paginated-list.model';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { LoadingSpinnerComponent } from '@shared/components/loading-spinner/loading-spinner.component';
 import { PageHeaderComponent } from '@shared/components/page-header/page-header.component';
 import { PaginationComponent } from '@shared/components/pagination/pagination.component';
-import { AuditActionLabelPipe } from '@shared/pipes/audit-action-label.pipe';
 
 import { AuditLogsApi } from './audit-logs.api';
 
-// ---------------------------------------------------------------------------
-// AuditLogsPage — read-only forensic trail. Each row shows when something
-// happened, who did it, what entity was touched, and the before/after JSON
-// payloads. The backend enforces "no deletes" — what shows here is what
-// actually happened, period.
-//
-// Filtering is intentionally minimal (entity name + entity id) — the same
-// shape the backend query supports — to avoid drift.
-// ---------------------------------------------------------------------------
+// Read-only forensic trail. Backend is append-only — what shows here is
+// what actually happened, period.
+
+const EMPTY_PAGE: PaginatedList<AuditLog> = {
+  items: [], pageNumber: 1, pageSize: 25, totalCount: 0, totalPages: 0,
+  hasPrevious: false, hasNext: false
+};
+
+const ACTION_LABELS: Readonly<Record<AuditActionType, string>> = {
+  [AuditActionType.Created]:         'Created',
+  [AuditActionType.Updated]:         'Updated',
+  [AuditActionType.Submitted]:       'Submitted',
+  [AuditActionType.Approved]:        'Approved',
+  [AuditActionType.Rejected]:        'Rejected',
+  [AuditActionType.Paid]:            'Paid',
+  [AuditActionType.AttachmentAdded]: 'Attachment Added',
+  [AuditActionType.Login]:           'Logged In'
+};
 
 @Component({
   selector: 'app-audit-logs-page',
@@ -28,8 +37,7 @@ import { AuditLogsApi } from './audit-logs.api';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     DatePipe, ReactiveFormsModule,
-    PageHeaderComponent, LoadingSpinnerComponent, EmptyStateComponent, PaginationComponent,
-    AuditActionLabelPipe
+    PageHeaderComponent, LoadingSpinnerComponent, EmptyStateComponent, PaginationComponent
   ],
   templateUrl: './audit-logs.page.html'
 })
@@ -42,7 +50,7 @@ export class AuditLogsPage {
     entityId:   ['']
   });
 
-  protected readonly page      = signal<PaginatedList<AuditLog>>(EMPTY_PAGE());
+  protected readonly page      = signal<PaginatedList<AuditLog>>(EMPTY_PAGE);
   protected readonly isLoading = signal(true);
   protected readonly expanded  = signal<Set<number>>(new Set());
 
@@ -63,7 +71,6 @@ export class AuditLogsPage {
     this.fetch(page);
   }
 
-  /** Toggle showing the before/after JSON for a given log row. */
   protected toggleExpand(id: number): void {
     this.expanded.update(set => {
       const next = new Set(set);
@@ -77,28 +84,24 @@ export class AuditLogsPage {
     return this.expanded().has(id);
   }
 
-  // -------------------------------------------------------------------------
-  // Data fetching
-  // -------------------------------------------------------------------------
+  protected actionLabel(action: AuditActionType): string {
+    return ACTION_LABELS[action] ?? `Action ${action}`;
+  }
 
   private fetch(pageNumber: number): void {
     const { entityName, entityId } = this.filterForm.getRawValue();
+
     this.isLoading.set(true);
     this.api
       .list({
-        entityName: emptyToNull(entityName),
-        entityId:   emptyToNull(entityId),
+        entityName: entityName.trim() || null,
+        entityId:   entityId.trim()   || null,
         pageNumber,
         pageSize: 25
       })
       .subscribe({
-        next:  result => { this.page.set(result);    this.isLoading.set(false); },
-        error: ()     => { this.page.set(EMPTY_PAGE()); this.isLoading.set(false); }
+        next:  result => { this.page.set(result);     this.isLoading.set(false); },
+        error: ()     => { this.page.set(EMPTY_PAGE); this.isLoading.set(false); }
       });
   }
-}
-
-function emptyToNull(value: string): string | null {
-  const trimmed = value.trim();
-  return trimmed === '' ? null : trimmed;
 }

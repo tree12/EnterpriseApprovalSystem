@@ -1,0 +1,36 @@
+<div class="space-y-3">
+  @if (attachments().length === 0) {
+    <p class="text-sm text-slate-500">No attachments yet</p>
+  } @else {
+    <ul class="divide-y divide-slate-200 border border-slate-200 rounded-md">
+      @for (att of attachments(); track att.id) {
+        <li class="flex items-center justify-between px-4 py-3 text-sm">
+          <div class="min-w-0">
+            <div class="font-medium text-slate-800 truncate">📎 {{ att.fileName }}</div>
+            <div class="text-xs text-slate-500">
+              {{ att.contentType }} · {{ formatSize(att.sizeBytes) }} · uploaded {{ att.uploadedAtUtc | date:'medium' }}
+            </div>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (allowUpload()) {
+    <input
+      #fileInput
+      type="file"
+      class="hidden"
+      [accept]="acceptAttribute"
+      (change)="onFileChosen($event)"
+    />
+    <button
+      type="button"
+      class="btn-secondary"
+      [disabled]="isUploading()"
+      (click)="fileInput.click()"
+    >
+      @if (isUploading()) { Uploading… } @else { 📎 Attach file (PDF / JPG / PNG, ≤10MB) }
+    </button>
+  }
+</div>

@@ -6,16 +6,8 @@ import { finalize } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
 import { NotificationService } from '@core/notification/notification.service';
 
-// ---------------------------------------------------------------------------
-// LoginPage — entry point for unauthenticated users.
-//
-// Workflow:
-//   1. User fills email + password and submits.
-//   2. AuthService.login() stores the JWT and loads the user profile.
-//   3. On success → navigate to the `returnUrl` query param (or '/').
-//   4. On failure → the error interceptor toasts the message; the form is
-//      re-enabled so the user can try again.
-// ---------------------------------------------------------------------------
+// Sign-in screen. On success, navigates to ?returnUrl (or '/').
+// Form re-enables via finalize() so a failed login can be retried.
 
 @Component({
   selector: 'app-login-page',
